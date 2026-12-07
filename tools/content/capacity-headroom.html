@@ -1,0 +1,30 @@
+<!--meta {"title": "Capacity headroom: idle cost vs. burst protection", "cat": "sw", "lede": "Spare capacity costs money every hour, and it pays off only in the worst ones. Autoscaling cuts the idle cost, but it reacts after a spike has started, so sudden bursts can still overrun it.", "vs": ["Idle cost", "Burst protection"]}-->
+<section>
+  <h2>The trade-off</h2>
+  <p>Traffic is rarely flat. It has a daily and weekly rhythm, and every so often it spikes: a marketing email, a news mention, a retry storm, a failed neighbour whose traffic has moved to you. A system sized for the average will fall over at the peak. A system sized for the worst spike will spend most of its life half empty and paid for. <strong>Headroom is insurance:</strong> a steady premium against a rare, expensive event.</p>
+  <p>Autoscaling changes the shape of the problem. A fleet that grows and shrinks with load doesn't need headroom for the daily rhythm, only for what happens inside its reaction time: the delay between load rising and new capacity being ready. Slow ramps are handled. A spike that doubles traffic in a minute is not, because the new servers aren't up yet. Autoscaling also usually costs more per unit than committed capacity. The decision becomes how much of the burst you'd rather absorb with spare capacity and how much with speed of reaction, and the answer depends on how sharp your spikes are.</p>
+</section>
+<section>
+  <h2>How to use it</h2>
+  <ol>
+    <li><strong>Look at your load.</strong> Find the daily peak-to-average ratio and the fastest rise you have actually seen, not just the average.</li>
+    <li><strong>Size the baseline for the slow part.</strong> Let autoscaling or a schedule follow the daily and weekly rhythm.</li>
+    <li><strong>Hold headroom for the fast part.</strong> Spare capacity should cover the growth inside your scaling delay, plus the loss of one node or zone.</li>
+    <li><strong>Add protection for the rest.</strong> Rate limits, load shedding and queues keep a spike you can't absorb from taking everything down.</li>
+  </ol>
+</section>
+<section>
+  <h2>Example</h2>
+  <div class="callout">
+    <p>A ticketing site ran a fixed fleet at 85% of capacity on a normal evening. Each on-sale doubled traffic within minutes and the site failed. The team moved to autoscaling, but the first on-sale failed anyway, because new servers took four minutes to start. They pre-scaled before announced sales, kept 40% spare capacity for surprises, and added a waiting room to cap how fast people could enter.</p>
+  </div>
+</section>
+<section>
+  <h2>Watch out for</h2>
+  <ul>
+    <li><strong>The traffic here is simulated.</strong> One seeded day with three spikes, a two-step reaction delay and a 25% price premium for autoscaling are assumptions. Use your own data.</li>
+    <li><strong>Autoscalers can add load.</strong> New servers often start cold, and they can overwhelm databases and caches as they warm up.</li>
+    <li><strong>Overload spreads.</strong> When a service is saturated, callers that retry can make it worse. See <a href="retries-load.html">retries: resilience vs. load amplification</a>.</li>
+    <li>Related: the cost of running full is <a href="utilization-flow.html">utilization vs. flow</a>, queueing as load rises is <a href="latency-throughput.html">latency vs. throughput</a>, and the retry side of overload is <a href="retries-load.html">retries</a>.</li>
+  </ul>
+</section>

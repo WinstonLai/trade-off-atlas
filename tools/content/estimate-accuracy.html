@@ -1,0 +1,30 @@
+<!--meta {"title": "Estimating early vs. estimating accurately (cone of uncertainty)", "cat": "pm", "lede": "Sponsors want a date at the start, when you know least. You can have a tight estimate if you wait, but by then it is no use for planning. The question is when to commit, and to what.", "vs": ["Early commitment", "Accurate estimate"]}-->
+<section>
+  <h2>The trade-off</h2>
+  <p>Early in a project most of the big decisions are still open: what exactly will be built, which technology, who will do it. Each open question widens the range of ways the project could turn out. Barry Boehm drew this as a funnel in 1981, and Steve McConnell later popularized it as the <strong>cone of uncertainty</strong>: at the idea stage an estimate can be off by a factor of four in either direction, and the range narrows as decisions are made and work gets done.</p>
+  <p>That creates a squeeze. <strong>Estimates are most useful when they are least accurate.</strong> Budgets, hiring and promises to customers are decided at the start. Waiting until the range is tight means the project is largely finished. Committing early to a single number means that number is a guess.</p>
+</section>
+<section>
+  <h2>How to use it</h2>
+  <ol>
+    <li><strong>Commit to a range, not a point, early on.</strong> Say "10 to 30 weeks, we will narrow it at the end of the prototype."</li>
+    <li><strong>Schedule the narrowing.</strong> Pick milestones where specific unknowns get resolved, and re-estimate at each one.</li>
+    <li><strong>Spend early time on the biggest unknowns.</strong> A short spike or prototype that removes a large unknown narrows the range faster than more detailed planning of the known parts.</li>
+    <li><strong>Separate the estimate from the commitment.</strong> An estimate describes what is likely. A commitment is a decision about what you will do, such as cutting scope to hit a date.</li>
+  </ol>
+</section>
+<section>
+  <h2>Example</h2>
+  <div class="callout">
+    <p>A team asked for a date on day one said "about five months". After a three-week prototype exposed an integration problem and a missing data source, they went back with "six to nine months, and we will confirm the date after the data work lands in week eight." The sponsor planned around the range and the date held.</p>
+  </div>
+</section>
+<section>
+  <h2>Watch out for</h2>
+  <ul>
+    <li><strong>The cone is a best case, not a law.</strong> It only narrows if people resolve unknowns. Todd Little's data from real projects (IEEE Software, 2006) did not show a neat narrowing, and Laurent Bossavit has traced how the original ranges came from judgment, not measurements. Treat the 0.25x to 4x figures as an illustration.</li>
+    <li><strong>The model here is simple.</strong> The range shrinks smoothly and symmetrically. Real estimates are usually skewed toward overruns.</li>
+    <li><strong>Ranges get rounded to points.</strong> Once a number is written down, people remember the middle of the range and forget the rest.</li>
+    <li>Related: keeping choices open is <a href="commit-optionality.html">commit early vs. keep options open</a>, protecting a date is <a href="safety-buffers.html">safety buffers</a>, and the price of waiting is <a href="cost-of-delay.html">cost of delay</a>.</li>
+  </ul>
+</section>

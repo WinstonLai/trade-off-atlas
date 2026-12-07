@@ -1,0 +1,30 @@
+<!--meta {"title": "Timeouts: failing fast vs. waiting for a slow success", "cat": "sw", "lede": "A timeout decides how long a caller will wait before giving up. Too short, and it abandons calls that were about to succeed. Too long, and the calls that never answer tie up connections until everything else backs up.", "vs": ["Failing fast", "Waiting for success"]}-->
+<section>
+  <h2>The trade-off</h2>
+  <p>Every call to another service can end in three ways: it answers quickly, it answers slowly, or it never answers. A caller can't tell the last two apart until the timeout fires. <strong>A short timeout</strong> frees the caller's thread and connection quickly, but also cuts off calls that were merely slow, and each of those turns into an error (or a retry, which adds load). <strong>A long timeout</strong> gives slow calls every chance, but while a call hangs it holds a connection, a thread and often a user's patience.</p>
+  <p>The danger is the second case. Imagine a small share of calls hanging because a dependency has a bad node. With a long timeout each of those holds a connection for the whole wait. By Little's law, connections in use equal the arrival rate times the average time each one is held, so a few hanging calls and a high timeout can fill a connection pool. After that, even healthy calls have to queue, and a problem in one dependency becomes an outage for everyone. This is why timeouts and <a href="retries-load.html">retries</a> have to be chosen together.</p>
+</section>
+<section>
+  <h2>How to use it</h2>
+  <ol>
+    <li><strong>Measure the latency of calls that succeed.</strong> Look at the tail (the 99th or 99.9th percentile), not the average.</li>
+    <li><strong>Set the timeout a little above that tail.</strong> It should cut off failures, not ordinary slow calls.</li>
+    <li><strong>Check the arithmetic.</strong> At your peak request rate, would calls that all hit the timeout exhaust the pool? If yes, lower the timeout or isolate the pool.</li>
+    <li><strong>Pass deadlines down.</strong> A call deep in a chain should know how much time the original user still has, so the whole chain doesn't wait longer than the user will.</li>
+  </ol>
+</section>
+<section>
+  <h2>Example</h2>
+  <div class="callout">
+    <p>A checkout service called a fraud-check API with a 30-second timeout, copied from a library default. When one fraud-check node began hanging, requests to it piled up, the 50-connection pool filled in under a minute, and the whole checkout page stopped responding. The team measured the API's latency, saw that successful calls finished within 800 milliseconds, set the timeout to 1.5 seconds, and the same fault now caused a few failed checks, which the page handled with a fallback.</p>
+  </div>
+</section>
+<section>
+  <h2>Watch out for</h2>
+  <ul>
+    <li><strong>The numbers here are simulated.</strong> A fixed latency curve, a 3% hang rate and a 100-connection pool are assumptions chosen to show the shape. Measure your own service.</li>
+    <li><strong>Latency isn't stable.</strong> A timeout set from a quiet day can be too tight during a slow period, and then it turns slowness into errors.</li>
+    <li><strong>Not every call can be abandoned.</strong> A timeout on a write doesn't tell you whether it happened, so make the operation safe to repeat before you retry.</li>
+    <li>Related: repeating calls is <a href="retries-load.html">retries: resilience vs. load amplification</a>, queueing and speed is <a href="latency-throughput.html">latency vs. throughput</a>, and the partition view is the <a href="cap-theorem.html">CAP theorem</a>.</li>
+  </ul>
+</section>

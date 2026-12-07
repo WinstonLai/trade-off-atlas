@@ -1,0 +1,30 @@
+<!--meta {"title": "Mean vs. median (efficiency vs. robustness)", "cat": "ds", "lede": "On clean data the mean is the most precise way to summarise a sample. A few extreme values can drag it far off, while the median barely moves. Robust estimators give up a little precision for protection against bad data.", "vs": ["Efficiency", "Robustness"]}-->
+<section>
+  <h2>The trade-off</h2>
+  <p>An estimator is <strong>efficient</strong> if it makes the best use of the data, meaning its estimates vary as little as possible from sample to sample. For normally distributed data the sample mean is the most efficient estimator of the centre. The median uses only the middle of the ordering and ignores how far the other values are, and the cost is real: with normal data its estimates spread about 25% more than the mean's, which is the same as needing about 57% more data for the same precision.</p>
+  <p>The mean's weakness is that every value counts, in proportion to its size. One bad record, such as a price typed with an extra zero or a sensor stuck at its maximum, can move it a long way. The median is <strong>robust</strong>: it can tolerate a large share of bad values, up to nearly half, before it breaks. Between them sit estimators such as the <strong>trimmed mean</strong>, which drops a fixed share of the lowest and highest values before averaging, and Huber's estimator, which limits how much any one value can pull. They give up little on clean data and much of the protection on dirty data. Which to use depends on how much you trust your data, and on what an error costs.</p>
+</section>
+<section>
+  <h2>How to use it</h2>
+  <ol>
+    <li><strong>Look at the data first.</strong> A histogram or box plot shows whether there are outliers and whether they all lie in one direction.</li>
+    <li><strong>Ask what the outliers are.</strong> If they are errors, remove or fix them. If they are real (a few very large customers), a robust estimate answers a different question from the mean, so say which one you reported.</li>
+    <li><strong>Consider a trimmed mean as a default</strong> when you can't inspect every value. Trim as much as the contamination you would expect.</li>
+    <li><strong>Report both when they disagree.</strong> A large gap between the mean and the median is a finding in itself.</li>
+  </ol>
+</section>
+<section>
+  <h2>Example</h2>
+  <div class="callout">
+    <p>A team tracked average page load time. One day the average jumped from 1.2 to 2.1 seconds and an alert fired, but the median hadn't moved. A logging bug had recorded a few hundred requests as taking hours. They switched the dashboard to the median and the 95th percentile, and kept the mean only for capacity planning, where the long requests really do consume resources.</p>
+  </div>
+</section>
+<section>
+  <h2>Watch out for</h2>
+  <ul>
+    <li><strong>The samples here are simulated.</strong> 400 repeats of 25 observations, with outliers drawn as stated in the code comments. Real contamination is rarely this tidy.</li>
+    <li><strong>Robust isn't immune.</strong> With enough bad values all the estimators fail, and the trimmed mean fails sooner than the median.</li>
+    <li><strong>The mean answers a different question.</strong> For totals, such as revenue or load, the extreme values are part of the answer, and a median hides them.</li>
+    <li>Related: the same bias-for-noise exchange appears in <a href="bias-variance.html">bias vs. variance</a>, the cost of noisy estimates in <a href="significance-power.html">significance vs. power</a>, and simple summaries that are easier to explain in <a href="accuracy-interpretability.html">accuracy vs. interpretability</a>.</li>
+  </ul>
+</section>

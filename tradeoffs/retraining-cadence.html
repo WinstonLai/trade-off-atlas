@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Model retraining: staleness vs. cost · Trade-off Atlas</title>
+  <meta name="description" content="A deployed model is trained on the past, and the world keeps moving. Retraining restores accuracy, but each retraining costs compute, review and risk. The best schedule is the one where the two costs balance.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}</script>
+</head>
+<body class="cat-ds" data-root=".." data-slug="retraining-cadence">
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../index.html">
+        <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3 25 23H3Z" fill="none" stroke="var(--pm)" stroke-width="2.6" stroke-linejoin="round"/><circle cx="14" cy="16" r="3.4" fill="var(--sw)"/></svg>
+        Trade-off Atlas
+      </a>
+      <div class="site-nav">
+        <button class="theme-toggle" type="button" aria-label="Toggle theme"></button>
+      </div>
+    </div>
+    <nav class="cat-nav" aria-label="Browse by topic">
+      <div class="wrap">
+        <a href="../index.html">All topics</a>
+        <a class="cat-pm" href="../index.html#pm"><span class="dot"></span>Project management</a>
+        <a class="cat-bc" href="../index.html#bc"><span class="dot"></span>Business communication</a>
+        <a class="cat-sw" href="../index.html#sw"><span class="dot"></span>Software development</a>
+        <a class="cat-de" href="../index.html#de"><span class="dot"></span>Data engineering</a>
+        <a class="cat-ds" href="../index.html#ds"><span class="dot"></span>Data science</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="page">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">All trade-offs</a> / <a href="../index.html#ds">Data science</a></nav>
+    <header class="hero">
+      <span class="tag">Data science</span>
+      <h1>Model retraining: staleness vs. cost</h1>
+      <p class="lede">A deployed model is trained on the past, and the world keeps moving. Retraining restores accuracy, but each retraining costs compute, review and risk. The best schedule is the one where the two costs balance.</p>
+      <div class="vs"><span>Fresh model</span><i>vs.</i><span>Retraining cost</span></div>
+    </header>
+
+    <figure class="anim" id="anim"><noscript><p style="padding:20px">Turn on JavaScript to see the animation.</p></noscript></figure>
+
+    <article class="prose">
+      <section>
+        <h2>The trade-off</h2>
+        <p>A model is a snapshot of the patterns in its training data. When customers, prices, fraud tactics or sensor hardware change, the patterns change and the model's accuracy drifts down. This is <strong>concept drift</strong> (the relationship between inputs and outcomes changes) or <strong>data drift</strong> (the inputs themselves change). How fast it happens depends on the domain: a model of spelling errors barely drifts, a model of ad clicks or fraud can lose accuracy within weeks.</p>
+        <p>Retraining on recent data resets the clock. But it isn't free. Training uses compute, new models need evaluation and review, a release can introduce its own bugs, and every retrained model has to be checked against the one in production. So there are two costs that pull in opposite directions: <strong>lost accuracy grows with the time since the last retraining, and retraining cost grows with how often you do it.</strong> The total is lowest somewhere between, and usually fairly flat around the minimum, so a reasonable schedule beats a precise one.</p>
+      </section>
+      <section>
+        <h2>How to use it</h2>
+        <ol>
+          <li><strong>Measure the decay.</strong> Compare the model's accuracy on each month's data with its accuracy at launch, to see how fast it loses ground.</li>
+          <li><strong>Put a price on both sides.</strong> What does a point of accuracy cost per day, and what does a retraining cost end to end, including review?</li>
+          <li><strong>Set a schedule, then add triggers.</strong> Retrain on a calendar interval, and also when monitoring shows drift in the inputs or a drop in a live quality metric.</li>
+          <li><strong>Make retraining cheaper.</strong> Automated pipelines and evaluation make short intervals affordable, which moves the best schedule toward fresher models.</li>
+        </ol>
+      </section>
+      <section>
+        <h2>Example</h2>
+        <div class="callout">
+          <p>A bank retrained its fraud model every quarter. Checking past quarters showed that the detection rate fell by a third in the last month before each retraining, since fraudsters adapted quickly. Moving to monthly retraining, with a short automated test before release, recovered most of that loss. Weekly retraining added cost and little accuracy, since the review step took days anyway.</p>
+        </div>
+      </section>
+      <section>
+        <h2>Watch out for</h2>
+        <ul>
+          <li><strong>The numbers here are made up.</strong> A 92% starting accuracy, a 70% floor, $40 per point per day and $600 per retraining are assumptions chosen to show the shape. Real decay is often irregular, with sudden jumps after an event.</li>
+          <li><strong>Fresh data isn't always better data.</strong> Retraining on the last week can teach the model a temporary blip or an outage. Check what the recent data actually contains.</li>
+          <li><strong>Labels arrive late.</strong> In many domains the true outcome is known weeks later, so you may not see the drop until long after it began. Monitor the inputs as an early signal.</li>
+          <li>Related: how data is held out is <a href="train-test-split.html">training vs. test data</a>, learning as you go is <a href="explore-exploit.html">explore vs. exploit</a>, and watching a number that stands in for the goal is <a href="proxy-metrics.html">proxy metrics vs. the real goal</a>.</li>
+        </ul>
+      </section>
+    </article>
+
+    <nav class="related" id="related" aria-label="Related trade-offs"></nav>
+    <nav class="pager" id="pager" aria-label="More trade-offs"></nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap"><p>Trade-off Atlas: mental models for better decisions. Models are simplified on purpose. Use them to frame the conversation, not to forecast.</p></div>
+  </footer>
+
+  <script src="../assets/js/catalog.js"></script>
+  <script src="../assets/js/site.js"></script>
+  <script src="../assets/js/engine.js"></script>
+  <script src="../assets/js/anim/retraining-cadence.js"></script>
+</body>
+</html>

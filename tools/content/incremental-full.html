@@ -1,0 +1,30 @@
+<!--meta {"title": "Full refresh vs. incremental loads", "cat": "de", "lede": "Reloading a whole table is simple and always correct, and it gets slower as the table grows. Loading only what changed is far cheaper, but it can miss deletes and late edits, so the copy slowly drifts from the source.", "vs": ["Cost", "Correctness"]}-->
+<section>
+  <h2>The trade-off</h2>
+  <p>A <strong>full refresh</strong> reads the entire source and rewrites the target. It has no memory and no assumptions: whatever the source holds now, the target holds after the run. Its cost grows with the size of the table, not with how much changed, so a ten-billion-row table that changes by a few percent a day is mostly reprocessed for no reason.</p>
+  <p>An <strong>incremental load</strong> reads only rows that changed since the last run, usually by filtering on an updated-at column or a change log. It costs in proportion to the change. But it relies on the filter seeing every change, and some changes slip past it: rows <strong>deleted</strong> at the source leave no row to read, edits that don't update the timestamp are invisible, and rows that arrive late with an old timestamp fall behind the high-water mark. Each missed change leaves the target a little wrong, and the errors accumulate until the next full reload. The usual compromise is incremental loads daily with a full reload on a longer schedule, or <strong>change data capture</strong>, which reads the source's log of inserts, updates and deletes and so doesn't miss them.</p>
+</section>
+<section>
+  <h2>How to use it</h2>
+  <ol>
+    <li><strong>Start with a full refresh</strong> if the table is small or the run is cheap. It is the simplest thing that is correct.</li>
+    <li><strong>Go incremental when the cost matters.</strong> Pick a reliable change marker, and overlap the window a little (reload the last day or two) to catch late arrivals.</li>
+    <li><strong>Handle deletes explicitly.</strong> Use soft-delete flags, a change log, or periodically compare keys between source and target.</li>
+    <li><strong>Reconcile on a schedule.</strong> Run a full reload or a row-count and checksum comparison often enough that the drift stays below what users would notice.</li>
+  </ol>
+</section>
+<section>
+  <h2>Example</h2>
+  <div class="callout">
+    <p>A team moved a 400-million-row orders table to an incremental load keyed on the updated-at column, cutting the nightly job from three hours to ten minutes. Two months later finance found that cancelled orders still appeared in revenue. Cancellations were hard deletes in the source and the incremental load never saw them. They added a weekly key comparison to remove orphaned rows, and later switched to reading the database's change log.</p>
+  </div>
+</section>
+<section>
+  <h2>Watch out for</h2>
+  <ul>
+    <li><strong>The numbers here are illustrative.</strong> 2% of rows changing a day and a steady drift rate per day are assumptions. In practice drift comes in bursts, such as after a backfill or an upstream bug.</li>
+    <li><strong>Full refreshes aren't free of risk.</strong> They can change results retroactively for consumers who expected history to stay put, and a failed run can leave the target half-written unless it is swapped in atomically.</li>
+    <li><strong>Check the target against the source.</strong> Row counts and checksums catch drift early, before someone finds it in a report.</li>
+    <li>Related: processing as data arrives is <a href="batch-streaming.html">batch vs. streaming</a>, data that arrives behind the filter is <a href="watermarks-late-data.html">watermarks: latency vs. completeness</a>, and how the target is laid out is <a href="file-size.html">many small files vs. few large files</a>.</li>
+  </ul>
+</section>

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Timeouts: failing fast vs. waiting for a slow success · Trade-off Atlas</title>
+  <meta name="description" content="A timeout decides how long a caller will wait before giving up. Too short, and it abandons calls that were about to succeed. Too long, and the calls that never answer tie up connections until everything else backs up.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}</script>
+</head>
+<body class="cat-sw" data-root=".." data-slug="timeouts">
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../index.html">
+        <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3 25 23H3Z" fill="none" stroke="var(--pm)" stroke-width="2.6" stroke-linejoin="round"/><circle cx="14" cy="16" r="3.4" fill="var(--sw)"/></svg>
+        Trade-off Atlas
+      </a>
+      <div class="site-nav">
+        <button class="theme-toggle" type="button" aria-label="Toggle theme"></button>
+      </div>
+    </div>
+    <nav class="cat-nav" aria-label="Browse by topic">
+      <div class="wrap">
+        <a href="../index.html">All topics</a>
+        <a class="cat-pm" href="../index.html#pm"><span class="dot"></span>Project management</a>
+        <a class="cat-bc" href="../index.html#bc"><span class="dot"></span>Business communication</a>
+        <a class="cat-sw" href="../index.html#sw"><span class="dot"></span>Software development</a>
+        <a class="cat-de" href="../index.html#de"><span class="dot"></span>Data engineering</a>
+        <a class="cat-ds" href="../index.html#ds"><span class="dot"></span>Data science</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="page">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">All trade-offs</a> / <a href="../index.html#sw">Software development</a></nav>
+    <header class="hero">
+      <span class="tag">Software development</span>
+      <h1>Timeouts: failing fast vs. waiting for a slow success</h1>
+      <p class="lede">A timeout decides how long a caller will wait before giving up. Too short, and it abandons calls that were about to succeed. Too long, and the calls that never answer tie up connections until everything else backs up.</p>
+      <div class="vs"><span>Failing fast</span><i>vs.</i><span>Waiting for success</span></div>
+    </header>
+
+    <figure class="anim" id="anim"><noscript><p style="padding:20px">Turn on JavaScript to see the animation.</p></noscript></figure>
+
+    <article class="prose">
+      <section>
+        <h2>The trade-off</h2>
+        <p>Every call to another service can end in three ways: it answers quickly, it answers slowly, or it never answers. A caller can't tell the last two apart until the timeout fires. <strong>A short timeout</strong> frees the caller's thread and connection quickly, but also cuts off calls that were merely slow, and each of those turns into an error (or a retry, which adds load). <strong>A long timeout</strong> gives slow calls every chance, but while a call hangs it holds a connection, a thread and often a user's patience.</p>
+        <p>The danger is the second case. Imagine a small share of calls hanging because a dependency has a bad node. With a long timeout each of those holds a connection for the whole wait. By Little's law, connections in use equal the arrival rate times the average time each one is held, so a few hanging calls and a high timeout can fill a connection pool. After that, even healthy calls have to queue, and a problem in one dependency becomes an outage for everyone. This is why timeouts and <a href="retries-load.html">retries</a> have to be chosen together.</p>
+      </section>
+      <section>
+        <h2>How to use it</h2>
+        <ol>
+          <li><strong>Measure the latency of calls that succeed.</strong> Look at the tail (the 99th or 99.9th percentile), not the average.</li>
+          <li><strong>Set the timeout a little above that tail.</strong> It should cut off failures, not ordinary slow calls.</li>
+          <li><strong>Check the arithmetic.</strong> At your peak request rate, would calls that all hit the timeout exhaust the pool? If yes, lower the timeout or isolate the pool.</li>
+          <li><strong>Pass deadlines down.</strong> A call deep in a chain should know how much time the original user still has, so the whole chain doesn't wait longer than the user will.</li>
+        </ol>
+      </section>
+      <section>
+        <h2>Example</h2>
+        <div class="callout">
+          <p>A checkout service called a fraud-check API with a 30-second timeout, copied from a library default. When one fraud-check node began hanging, requests to it piled up, the 50-connection pool filled in under a minute, and the whole checkout page stopped responding. The team measured the API's latency, saw that successful calls finished within 800 milliseconds, set the timeout to 1.5 seconds, and the same fault now caused a few failed checks, which the page handled with a fallback.</p>
+        </div>
+      </section>
+      <section>
+        <h2>Watch out for</h2>
+        <ul>
+          <li><strong>The numbers here are simulated.</strong> A fixed latency curve, a 3% hang rate and a 100-connection pool are assumptions chosen to show the shape. Measure your own service.</li>
+          <li><strong>Latency isn't stable.</strong> A timeout set from a quiet day can be too tight during a slow period, and then it turns slowness into errors.</li>
+          <li><strong>Not every call can be abandoned.</strong> A timeout on a write doesn't tell you whether it happened, so make the operation safe to repeat before you retry.</li>
+          <li>Related: repeating calls is <a href="retries-load.html">retries: resilience vs. load amplification</a>, queueing and speed is <a href="latency-throughput.html">latency vs. throughput</a>, and the partition view is the <a href="cap-theorem.html">CAP theorem</a>.</li>
+        </ul>
+      </section>
+    </article>
+
+    <nav class="related" id="related" aria-label="Related trade-offs"></nav>
+    <nav class="pager" id="pager" aria-label="More trade-offs"></nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap"><p>Trade-off Atlas: mental models for better decisions. Models are simplified on purpose. Use them to frame the conversation, not to forecast.</p></div>
+  </footer>
+
+  <script src="../assets/js/catalog.js"></script>
+  <script src="../assets/js/site.js"></script>
+  <script src="../assets/js/engine.js"></script>
+  <script src="../assets/js/anim/timeouts.js"></script>
+</body>
+</html>
