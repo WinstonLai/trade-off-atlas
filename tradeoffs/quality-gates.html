@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Data quality gates: blocking vs. letting bad data through · Trade-off Atlas</title>
+  <meta name="description" content="A quality check can stop bad data from reaching dashboards, or keep the pipeline running when data is imperfect. A strict gate blocks good days along with bad ones, and a loose one lets real problems through.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}</script>
+</head>
+<body class="cat-de" data-root=".." data-slug="quality-gates">
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../index.html">
+        <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3 25 23H3Z" fill="none" stroke="var(--pm)" stroke-width="2.6" stroke-linejoin="round"/><circle cx="14" cy="16" r="3.4" fill="var(--sw)"/></svg>
+        Trade-off Atlas
+      </a>
+      <div class="site-nav">
+        <button class="theme-toggle" type="button" aria-label="Toggle theme"></button>
+      </div>
+    </div>
+    <nav class="cat-nav" aria-label="Browse by topic">
+      <div class="wrap">
+        <a href="../index.html">All topics</a>
+        <a class="cat-pm" href="../index.html#pm"><span class="dot"></span>Project management</a>
+        <a class="cat-bc" href="../index.html#bc"><span class="dot"></span>Business communication</a>
+        <a class="cat-sw" href="../index.html#sw"><span class="dot"></span>Software development</a>
+        <a class="cat-de" href="../index.html#de"><span class="dot"></span>Data engineering</a>
+        <a class="cat-ds" href="../index.html#ds"><span class="dot"></span>Data science</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="page">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">All trade-offs</a> / <a href="../index.html#de">Data engineering</a></nav>
+    <header class="hero">
+      <span class="tag">Data engineering</span>
+      <h1>Data quality gates: blocking vs. letting bad data through</h1>
+      <p class="lede">A quality check can stop bad data from reaching dashboards, or keep the pipeline running when data is imperfect. A strict gate blocks good days along with bad ones, and a loose one lets real problems through.</p>
+      <div class="vs"><span>Strictness</span><i>vs.</i><span>Availability</span></div>
+    </header>
+
+    <figure class="anim" id="anim"><noscript><p style="padding:20px">Turn on JavaScript to see the animation.</p></noscript></figure>
+
+    <article class="prose">
+      <section>
+        <h2>The trade-off</h2>
+        <p>Real data is never perfectly clean. A feed has a few nulls, duplicates or late rows on a good day, and a lot more on a bad one, when an upstream system breaks or a schema changes. A quality gate measures the data and compares it with a limit. <strong>Set the limit tight</strong> and ordinary noise trips it, so the pipeline stops often, people learn to override or disable it, and the dashboards go empty. <strong>Set it loose</strong> and you rarely stop, but milder incidents flow through to reports and models, where they are harder to find and fix.</p>
+        <p>Two things make the choice harder. First, checks are often run on a sample, so a real problem can read low and a clean batch can read high. Second, what happens when the check fires matters as much as the limit. <strong>Stopping the pipeline</strong> protects users but turns a data problem into an outage. <strong>Alerting and continuing</strong> keeps data flowing, but only protects users if someone acts, and alerts that fire often get ignored. A middle option is to quarantine the failing rows or batch, publish the rest, and tell consumers what is missing.</p>
+      </section>
+      <section>
+        <h2>How to use it</h2>
+        <ol>
+          <li><strong>Find your normal.</strong> Measure the usual bad-row rate for a few weeks, and set the limit above ordinary noise and below the level that would hurt a decision.</li>
+          <li><strong>Match the response to the stakes.</strong> Block for data that feeds payments or regulatory reports. Alert for exploratory tables.</li>
+          <li><strong>Check what matters.</strong> Row counts, nulls in key columns, duplicate keys, and freshness catch most real incidents. A long list of strict rules mostly produces noise.</li>
+          <li><strong>Review the alerts.</strong> If an alert is routinely ignored, either tune it or remove it. An ignored alert is worse than none, because it looks like protection.</li>
+        </ol>
+      </section>
+      <section>
+        <h2>Example</h2>
+        <div class="callout">
+          <p>A team's pipeline stopped whenever more than 0.1% of rows had a null customer ID. It stopped on about a third of nights, and engineers began re-running with the check switched off. Then an upstream change nulled out 6% of IDs and nobody noticed for a week. They set the limit at 2%, quarantined the offending rows, and alerted the data owner. Stops became rare, and the next upstream break was caught the same morning.</p>
+        </div>
+      </section>
+      <section>
+        <h2>Watch out for</h2>
+        <ul>
+          <li><strong>This is a simulation.</strong> 600 daily batches, 10% of days with an incident, and a sampling error of one percentage point are assumptions. How often your data goes wrong, and how it overlaps with normal noise, decides where the best limit is.</li>
+          <li><strong>"Bad" has different costs.</strong> A few wrong rows in a log table barely matter, and a few wrong rows in invoices do. Set limits per table, not one rule for everything.</li>
+          <li><strong>Checks can't see everything.</strong> A gate on null counts won't notice values that are present but wrong. It is one layer, not a guarantee.</li>
+          <li>Related: false alarms vs. misses is <a href="precision-recall.html">precision vs. recall</a>, enforcing structure early or late is <a href="schema-write-read.html">schema-on-write vs. schema-on-read</a>, and what happens to retried data is <a href="delivery-guarantees.html">delivery guarantees</a>.</li>
+        </ul>
+      </section>
+    </article>
+
+    <nav class="related" id="related" aria-label="Related trade-offs"></nav>
+    <nav class="pager" id="pager" aria-label="More trade-offs"></nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap"><p>Trade-off Atlas: mental models for better decisions. Models are simplified on purpose. Use them to frame the conversation, not to forecast.</p></div>
+  </footer>
+
+  <script src="../assets/js/catalog.js"></script>
+  <script src="../assets/js/site.js"></script>
+  <script src="../assets/js/engine.js"></script>
+  <script src="../assets/js/anim/quality-gates.js"></script>
+</body>
+</html>

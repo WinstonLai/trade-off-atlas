@@ -1,0 +1,30 @@
+<!--meta {"title": "Raw group averages vs. shrinkage (partial pooling)", "cat": "ds", "lede": "The average of a small group is mostly noise, which is why the best and worst groups in a ranking are so often the smallest. Pulling each average toward the overall mean adds a little bias and removes more noise.", "vs": ["Group's own data", "Pooled information"]}-->
+<section>
+  <h2>The trade-off</h2>
+  <p>Suppose you want the true conversion rate, test score or batting skill of many groups, and you have a different amount of data for each. The raw average of a group is unbiased: it isn't systematically too high or too low. But a group with four observations has an average that swings widely, while a group with four hundred has one that barely moves. Rank the groups by raw average and the top and bottom places are crowded with the small ones, because small groups produce extreme averages by chance.</p>
+  <p><strong>Shrinkage</strong> (also called partial pooling or empirical Bayes) pulls each group's average toward the overall average, by an amount that depends on how noisy it is. A small group moves a lot, since its own data says little. A large group barely moves. The estimates are now slightly biased toward the middle, but the noise falls by more than the bias adds, so the typical error is lower. Bradley Efron and Carl Morris showed this with the early-season batting averages of eighteen baseball players: the shrunken estimates predicted the rest of the season better overall than the raw averages did, though not for every single player. <strong>Pooling too hard erases real differences</strong>, and so the strength of the pull is itself a trade-off.</p>
+</section>
+<section>
+  <h2>How to use it</h2>
+  <ol>
+    <li><strong>Look at the sample sizes first.</strong> If group sizes differ a lot, raw rankings are misleading. Show the count next to each average.</li>
+    <li><strong>Shrink toward a sensible anchor.</strong> The overall mean is the simplest. A better anchor is a similar group or a model prediction.</li>
+    <li><strong>Let the data set the strength.</strong> A hierarchical (mixed-effects) model estimates how much groups truly differ and shrinks accordingly. A simple version adds "pseudo-observations" at the overall mean.</li>
+    <li><strong>Be clear about what you are estimating.</strong> Shrunken values are best for predicting a group's future, but they are not the group's observed history.</li>
+  </ol>
+</section>
+<section>
+  <h2>Example</h2>
+  <div class="callout">
+    <p>A retailer ranked its stores by customer satisfaction and congratulated the top five and coached the bottom five. The next quarter the top five had fallen and the bottom five had improved, which looked like proof that coaching worked. Most of the top and bottom stores were small ones with a few dozen survey responses. After shrinking each store's score toward the chain average according to its number of responses, the extreme positions mostly disappeared, and the stores that stayed unusual were the large ones.</p>
+  </div>
+</section>
+<section>
+  <h2>Watch out for</h2>
+  <ul>
+    <li><strong>The groups here are simulated.</strong> The true spread of 8 points, noise of 30 points and eight group sizes are assumptions. The shape holds in general, but the numbers don't transfer.</li>
+    <li><strong>Shrinkage needs groups that are comparable.</strong> If the groups really belong to different populations, pulling them together biases them in a way that matters.</li>
+    <li><strong>It helps the total, not every group.</strong> Some groups with true extreme values are estimated worse, and that can feel unfair to the group concerned.</li>
+    <li>Related: the general idea of trading bias for noise is <a href="bias-variance.html">bias vs. variance</a>, how much data a number needs is <a href="sample-size.html">sample size</a>, and looking at many groups at once is <a href="multiple-comparisons.html">more metrics vs. false discoveries</a>.</li>
+  </ul>
+</section>

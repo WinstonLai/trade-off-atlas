@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Capacity headroom: idle cost vs. burst protection · Trade-off Atlas</title>
+  <meta name="description" content="Spare capacity costs money every hour, and it pays off only in the worst ones. Autoscaling cuts the idle cost, but it reacts after a spike has started, so sudden bursts can still overrun it.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}</script>
+</head>
+<body class="cat-sw" data-root=".." data-slug="capacity-headroom">
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../index.html">
+        <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3 25 23H3Z" fill="none" stroke="var(--pm)" stroke-width="2.6" stroke-linejoin="round"/><circle cx="14" cy="16" r="3.4" fill="var(--sw)"/></svg>
+        Trade-off Atlas
+      </a>
+      <div class="site-nav">
+        <button class="theme-toggle" type="button" aria-label="Toggle theme"></button>
+      </div>
+    </div>
+    <nav class="cat-nav" aria-label="Browse by topic">
+      <div class="wrap">
+        <a href="../index.html">All topics</a>
+        <a class="cat-pm" href="../index.html#pm"><span class="dot"></span>Project management</a>
+        <a class="cat-bc" href="../index.html#bc"><span class="dot"></span>Business communication</a>
+        <a class="cat-sw" href="../index.html#sw"><span class="dot"></span>Software development</a>
+        <a class="cat-de" href="../index.html#de"><span class="dot"></span>Data engineering</a>
+        <a class="cat-ds" href="../index.html#ds"><span class="dot"></span>Data science</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="page">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">All trade-offs</a> / <a href="../index.html#sw">Software development</a></nav>
+    <header class="hero">
+      <span class="tag">Software development</span>
+      <h1>Capacity headroom: idle cost vs. burst protection</h1>
+      <p class="lede">Spare capacity costs money every hour, and it pays off only in the worst ones. Autoscaling cuts the idle cost, but it reacts after a spike has started, so sudden bursts can still overrun it.</p>
+      <div class="vs"><span>Idle cost</span><i>vs.</i><span>Burst protection</span></div>
+    </header>
+
+    <figure class="anim" id="anim"><noscript><p style="padding:20px">Turn on JavaScript to see the animation.</p></noscript></figure>
+
+    <article class="prose">
+      <section>
+        <h2>The trade-off</h2>
+        <p>Traffic is rarely flat. It has a daily and weekly rhythm, and every so often it spikes: a marketing email, a news mention, a retry storm, a failed neighbour whose traffic has moved to you. A system sized for the average will fall over at the peak. A system sized for the worst spike will spend most of its life half empty and paid for. <strong>Headroom is insurance:</strong> a steady premium against a rare, expensive event.</p>
+        <p>Autoscaling changes the shape of the problem. A fleet that grows and shrinks with load doesn't need headroom for the daily rhythm, only for what happens inside its reaction time: the delay between load rising and new capacity being ready. Slow ramps are handled. A spike that doubles traffic in a minute is not, because the new servers aren't up yet. Autoscaling also usually costs more per unit than committed capacity. The decision becomes how much of the burst you'd rather absorb with spare capacity and how much with speed of reaction, and the answer depends on how sharp your spikes are.</p>
+      </section>
+      <section>
+        <h2>How to use it</h2>
+        <ol>
+          <li><strong>Look at your load.</strong> Find the daily peak-to-average ratio and the fastest rise you have actually seen, not just the average.</li>
+          <li><strong>Size the baseline for the slow part.</strong> Let autoscaling or a schedule follow the daily and weekly rhythm.</li>
+          <li><strong>Hold headroom for the fast part.</strong> Spare capacity should cover the growth inside your scaling delay, plus the loss of one node or zone.</li>
+          <li><strong>Add protection for the rest.</strong> Rate limits, load shedding and queues keep a spike you can't absorb from taking everything down.</li>
+        </ol>
+      </section>
+      <section>
+        <h2>Example</h2>
+        <div class="callout">
+          <p>A ticketing site ran a fixed fleet at 85% of capacity on a normal evening. Each on-sale doubled traffic within minutes and the site failed. The team moved to autoscaling, but the first on-sale failed anyway, because new servers took four minutes to start. They pre-scaled before announced sales, kept 40% spare capacity for surprises, and added a waiting room to cap how fast people could enter.</p>
+        </div>
+      </section>
+      <section>
+        <h2>Watch out for</h2>
+        <ul>
+          <li><strong>The traffic here is simulated.</strong> One seeded day with three spikes, a two-step reaction delay and a 25% price premium for autoscaling are assumptions. Use your own data.</li>
+          <li><strong>Autoscalers can add load.</strong> New servers often start cold, and they can overwhelm databases and caches as they warm up.</li>
+          <li><strong>Overload spreads.</strong> When a service is saturated, callers that retry can make it worse. See <a href="retries-load.html">retries: resilience vs. load amplification</a>.</li>
+          <li>Related: the cost of running full is <a href="utilization-flow.html">utilization vs. flow</a>, queueing as load rises is <a href="latency-throughput.html">latency vs. throughput</a>, and the retry side of overload is <a href="retries-load.html">retries</a>.</li>
+        </ul>
+      </section>
+    </article>
+
+    <nav class="related" id="related" aria-label="Related trade-offs"></nav>
+    <nav class="pager" id="pager" aria-label="More trade-offs"></nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap"><p>Trade-off Atlas: mental models for better decisions. Models are simplified on purpose. Use them to frame the conversation, not to forecast.</p></div>
+  </footer>
+
+  <script src="../assets/js/catalog.js"></script>
+  <script src="../assets/js/site.js"></script>
+  <script src="../assets/js/engine.js"></script>
+  <script src="../assets/js/anim/capacity-headroom.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!--meta {"title": "Observability: detail vs. cost (trace sampling)", "cat": "sw", "lede": "Keeping a trace of every request is expensive. Keeping a random few percent is cheap but can miss the one failure you needed to see. Deciding after the request finishes gets you both, for the price of more complex infrastructure.", "vs": ["Detail", "Cost"]}-->
+<section>
+  <h2>The trade-off</h2>
+  <p>A distributed trace records the path of one request through many services. At scale, storing all of them costs more than many teams can justify, so they keep only a sample. <strong>Head-based sampling</strong> decides at the start of the request, usually with a fixed probability. It is cheap and needs no coordination, but it can't know which requests will fail or be slow. The failures you care about are rare, and a rare event sampled at 1% will usually leave no trace at all: if it happens ten times, the chance of keeping at least one is about 10%.</p>
+  <p><strong>Tail-based sampling</strong> waits until the trace is complete and then decides, so it can keep every error and every slow request and sample only the ordinary ones. That gets close to complete coverage of what matters for a fraction of the cost. The price is infrastructure: a collector that sees all the spans of a trace, holds them in memory until the trace ends, and stays highly available, since a collector that drops traces loses exactly the ones you wanted. Many teams combine the two: a light head sample to protect the pipeline, plus tail rules for errors and latency.</p>
+</section>
+<section>
+  <h2>How to use it</h2>
+  <ol>
+    <li><strong>Start from the question.</strong> What do you need to find: any error, slow requests, a specific customer's problem? Sample to keep those.</li>
+    <li><strong>Always keep the interesting traces.</strong> Errors, slow outliers and critical paths deserve a much higher rate than the routine ones.</li>
+    <li><strong>Count the full cost.</strong> Storage, collector memory and compute, and the query bill. Teams often budget only for storage.</li>
+    <li><strong>Record the sampling rate</strong> on each kept trace, so counts and rates computed from them can be scaled back up correctly.</li>
+  </ol>
+</section>
+<section>
+  <h2>Example</h2>
+  <div class="callout">
+    <p>A payments team sampled 1% of traces. A rare timeout hit a few dozen requests a day, and in the sampled data it appeared about once a week, with no context. They added a tail rule to keep every trace containing an error or lasting more than two seconds. The storage bill rose by a few percent and the first timeout trace showed a retry loop that had been invisible for months.</p>
+  </div>
+</section>
+<section>
+  <h2>Watch out for</h2>
+  <ul>
+    <li><strong>The cost figures are assumptions.</strong> The buffering overhead (15%) and the collector's 2% drop rate are chosen to show the shape. Real overheads depend on traffic and tooling.</li>
+    <li><strong>An aggressive head sample starves the tail sampler.</strong> Traces dropped at the start never reach the collector, so it can't keep them.</li>
+    <li><strong>Sampled data biases averages.</strong> If you keep all the errors and only some of the successes, an error rate computed from stored traces will look far too high unless you weight it.</li>
+    <li>Related: spending to find defects is <a href="test-coverage.html">test coverage</a>, shrinking data at a price is <a href="compression-speed.html">compression: ratio vs. CPU speed</a>, and estimating from a sample is <a href="exact-approximate.html">exact vs. approximate</a>.</li>
+  </ul>
+</section>

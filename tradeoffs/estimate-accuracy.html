@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Estimating early vs. estimating accurately (cone of uncertainty) · Trade-off Atlas</title>
+  <meta name="description" content="Sponsors want a date at the start, when you know least. You can have a tight estimate if you wait, but by then it is no use for planning. The question is when to commit, and to what.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}</script>
+</head>
+<body class="cat-pm" data-root=".." data-slug="estimate-accuracy">
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../index.html">
+        <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3 25 23H3Z" fill="none" stroke="var(--pm)" stroke-width="2.6" stroke-linejoin="round"/><circle cx="14" cy="16" r="3.4" fill="var(--sw)"/></svg>
+        Trade-off Atlas
+      </a>
+      <div class="site-nav">
+        <button class="theme-toggle" type="button" aria-label="Toggle theme"></button>
+      </div>
+    </div>
+    <nav class="cat-nav" aria-label="Browse by topic">
+      <div class="wrap">
+        <a href="../index.html">All topics</a>
+        <a class="cat-pm" href="../index.html#pm"><span class="dot"></span>Project management</a>
+        <a class="cat-bc" href="../index.html#bc"><span class="dot"></span>Business communication</a>
+        <a class="cat-sw" href="../index.html#sw"><span class="dot"></span>Software development</a>
+        <a class="cat-de" href="../index.html#de"><span class="dot"></span>Data engineering</a>
+        <a class="cat-ds" href="../index.html#ds"><span class="dot"></span>Data science</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="page">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">All trade-offs</a> / <a href="../index.html#pm">Project management</a></nav>
+    <header class="hero">
+      <span class="tag">Project management</span>
+      <h1>Estimating early vs. estimating accurately (cone of uncertainty)</h1>
+      <p class="lede">Sponsors want a date at the start, when you know least. You can have a tight estimate if you wait, but by then it is no use for planning. The question is when to commit, and to what.</p>
+      <div class="vs"><span>Early commitment</span><i>vs.</i><span>Accurate estimate</span></div>
+    </header>
+
+    <figure class="anim" id="anim"><noscript><p style="padding:20px">Turn on JavaScript to see the animation.</p></noscript></figure>
+
+    <article class="prose">
+      <section>
+        <h2>The trade-off</h2>
+        <p>Early in a project most of the big decisions are still open: what exactly will be built, which technology, who will do it. Each open question widens the range of ways the project could turn out. Barry Boehm drew this as a funnel in 1981, and Steve McConnell later popularized it as the <strong>cone of uncertainty</strong>: at the idea stage an estimate can be off by a factor of four in either direction, and the range narrows as decisions are made and work gets done.</p>
+        <p>That creates a squeeze. <strong>Estimates are most useful when they are least accurate.</strong> Budgets, hiring and promises to customers are decided at the start. Waiting until the range is tight means the project is largely finished. Committing early to a single number means that number is a guess.</p>
+      </section>
+      <section>
+        <h2>How to use it</h2>
+        <ol>
+          <li><strong>Commit to a range, not a point, early on.</strong> Say "10 to 30 weeks, we will narrow it at the end of the prototype."</li>
+          <li><strong>Schedule the narrowing.</strong> Pick milestones where specific unknowns get resolved, and re-estimate at each one.</li>
+          <li><strong>Spend early time on the biggest unknowns.</strong> A short spike or prototype that removes a large unknown narrows the range faster than more detailed planning of the known parts.</li>
+          <li><strong>Separate the estimate from the commitment.</strong> An estimate describes what is likely. A commitment is a decision about what you will do, such as cutting scope to hit a date.</li>
+        </ol>
+      </section>
+      <section>
+        <h2>Example</h2>
+        <div class="callout">
+          <p>A team asked for a date on day one said "about five months". After a three-week prototype exposed an integration problem and a missing data source, they went back with "six to nine months, and we will confirm the date after the data work lands in week eight." The sponsor planned around the range and the date held.</p>
+        </div>
+      </section>
+      <section>
+        <h2>Watch out for</h2>
+        <ul>
+          <li><strong>The cone is a best case, not a law.</strong> It only narrows if people resolve unknowns. Todd Little's data from real projects (IEEE Software, 2006) did not show a neat narrowing, and Laurent Bossavit has traced how the original ranges came from judgment, not measurements. Treat the 0.25x to 4x figures as an illustration.</li>
+          <li><strong>The model here is simple.</strong> The range shrinks smoothly and symmetrically. Real estimates are usually skewed toward overruns.</li>
+          <li><strong>Ranges get rounded to points.</strong> Once a number is written down, people remember the middle of the range and forget the rest.</li>
+          <li>Related: keeping choices open is <a href="commit-optionality.html">commit early vs. keep options open</a>, protecting a date is <a href="safety-buffers.html">safety buffers</a>, and the price of waiting is <a href="cost-of-delay.html">cost of delay</a>.</li>
+        </ul>
+      </section>
+    </article>
+
+    <nav class="related" id="related" aria-label="Related trade-offs"></nav>
+    <nav class="pager" id="pager" aria-label="More trade-offs"></nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap"><p>Trade-off Atlas: mental models for better decisions. Models are simplified on purpose. Use them to frame the conversation, not to forecast.</p></div>
+  </footer>
+
+  <script src="../assets/js/catalog.js"></script>
+  <script src="../assets/js/site.js"></script>
+  <script src="../assets/js/engine.js"></script>
+  <script src="../assets/js/anim/estimate-accuracy.js"></script>
+</body>
+</html>

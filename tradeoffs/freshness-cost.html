@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Freshness vs. cost (refresh interval) · Trade-off Atlas</title>
+  <meta name="description" content="Refreshing data more often makes it fresher and the bill larger, because every run carries a fixed overhead. The right interval is set by the slowest decision that actually depends on the data.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}</script>
+</head>
+<body class="cat-de" data-root=".." data-slug="freshness-cost">
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../index.html">
+        <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3 25 23H3Z" fill="none" stroke="var(--pm)" stroke-width="2.6" stroke-linejoin="round"/><circle cx="14" cy="16" r="3.4" fill="var(--sw)"/></svg>
+        Trade-off Atlas
+      </a>
+      <div class="site-nav">
+        <button class="theme-toggle" type="button" aria-label="Toggle theme"></button>
+      </div>
+    </div>
+    <nav class="cat-nav" aria-label="Browse by topic">
+      <div class="wrap">
+        <a href="../index.html">All topics</a>
+        <a class="cat-pm" href="../index.html#pm"><span class="dot"></span>Project management</a>
+        <a class="cat-bc" href="../index.html#bc"><span class="dot"></span>Business communication</a>
+        <a class="cat-sw" href="../index.html#sw"><span class="dot"></span>Software development</a>
+        <a class="cat-de" href="../index.html#de"><span class="dot"></span>Data engineering</a>
+        <a class="cat-ds" href="../index.html#ds"><span class="dot"></span>Data science</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="page">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">All trade-offs</a> / <a href="../index.html#de">Data engineering</a></nav>
+    <header class="hero">
+      <span class="tag">Data engineering</span>
+      <h1>Freshness vs. cost (refresh interval)</h1>
+      <p class="lede">Refreshing data more often makes it fresher and the bill larger, because every run carries a fixed overhead. The right interval is set by the slowest decision that actually depends on the data.</p>
+      <div class="vs"><span>Freshness</span><i>vs.</i><span>Cost</span></div>
+    </header>
+
+    <figure class="anim" id="anim"><noscript><p style="padding:20px">Turn on JavaScript to see the animation.</p></noscript></figure>
+
+    <article class="prose">
+      <section>
+        <h2>The trade-off</h2>
+        <p>Every refresh has a fixed cost: starting a cluster or warehouse, reading metadata, planning, committing. On top of that comes the cost of processing the new data, which grows with the amount of data, not with how often you run. Refreshing every minute instead of every hour multiplies the fixed part by sixty and barely changes the processing part. So <strong>cost rises roughly in inverse proportion to the interval</strong>: halve the interval, and you roughly double the overhead.</p>
+        <p>Freshness improves in the opposite direction. The data is, on average, half an interval old plus the time the run takes. That matters only if someone acts on the difference. A fraud check that runs on data an hour old is useless, but a monthly finance report gains nothing from data refreshed every minute. The sensible approach is to work backwards from the decision: <strong>how old can the data be before the decision gets worse?</strong> Choose the longest interval that meets that, and pay for faster refreshes only for the few datasets that need it.</p>
+      </section>
+      <section>
+        <h2>How to use it</h2>
+        <ol>
+          <li><strong>List the consumers and their needs.</strong> For each dashboard, alert or model, ask how old the data can be before it affects a decision.</li>
+          <li><strong>Set the interval for the strictest need that really matters.</strong> Treat "nice to have" freshness as a cost to justify.</li>
+          <li><strong>Separate tiers.</strong> Give the one fraud table a five-minute refresh and let the rest run hourly or daily, rather than refreshing everything fast.</li>
+          <li><strong>Cut the fixed cost.</strong> Reusing warm compute, batching small updates and incremental processing all make short intervals cheaper.</li>
+        </ol>
+      </section>
+      <section>
+        <h2>Example</h2>
+        <div class="callout">
+          <p>A data team refreshed forty tables every five minutes because one executive wanted a "real-time" sales view. The warehouse bill was dominated by startup overhead. They checked who actually used each table: the sales view mattered to one dashboard, and the rest were read once a day. They kept a five-minute refresh for the three tables behind the dashboard and moved the rest to hourly or nightly. Compute cost fell by about seventy percent and nobody noticed the difference.</p>
+        </div>
+      </section>
+      <section>
+        <h2>Watch out for</h2>
+        <ul>
+          <li><strong>The prices and run times are assumptions.</strong> The fixed cost per run, the processing cost per minute of data and the consumer needs are made up to show the shape. Real cost curves depend on your platform, and some platforms bill by the second with no startup cost.</li>
+          <li><strong>The worst case is what a consumer feels.</strong> An hourly refresh means the data can be up to an hour and a few minutes old, even though the average is half that.</li>
+          <li><strong>Upstream delays count.</strong> If the source itself lags by an hour, refreshing your copy every minute doesn't make the data fresher.</li>
+          <li>Related: processing continuously is <a href="batch-streaming.html">batch vs. streaming</a>, the price of waiting is <a href="cost-of-delay.html">cost of delay</a>, and trading memory for time is <a href="time-space.html">time vs. space</a>.</li>
+        </ul>
+      </section>
+    </article>
+
+    <nav class="related" id="related" aria-label="Related trade-offs"></nav>
+    <nav class="pager" id="pager" aria-label="More trade-offs"></nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap"><p>Trade-off Atlas: mental models for better decisions. Models are simplified on purpose. Use them to frame the conversation, not to forecast.</p></div>
+  </footer>
+
+  <script src="../assets/js/catalog.js"></script>
+  <script src="../assets/js/site.js"></script>
+  <script src="../assets/js/engine.js"></script>
+  <script src="../assets/js/anim/freshness-cost.js"></script>
+</body>
+</html>

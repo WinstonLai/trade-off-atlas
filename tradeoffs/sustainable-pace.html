@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Overtime vs. sustainable pace · Trade-off Atlas</title>
+  <meta name="description" content="Extra hours do produce extra output, at first. But output per hour falls as the week gets longer, and fatigue compounds week after week. Overtime is a loan, and it is repaid with interest.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="../assets/css/site.css">
+  <script>try { var t = localStorage.getItem("theme"); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}</script>
+</head>
+<body class="cat-pm" data-root=".." data-slug="sustainable-pace">
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../index.html">
+        <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3 25 23H3Z" fill="none" stroke="var(--pm)" stroke-width="2.6" stroke-linejoin="round"/><circle cx="14" cy="16" r="3.4" fill="var(--sw)"/></svg>
+        Trade-off Atlas
+      </a>
+      <div class="site-nav">
+        <button class="theme-toggle" type="button" aria-label="Toggle theme"></button>
+      </div>
+    </div>
+    <nav class="cat-nav" aria-label="Browse by topic">
+      <div class="wrap">
+        <a href="../index.html">All topics</a>
+        <a class="cat-pm" href="../index.html#pm"><span class="dot"></span>Project management</a>
+        <a class="cat-bc" href="../index.html#bc"><span class="dot"></span>Business communication</a>
+        <a class="cat-sw" href="../index.html#sw"><span class="dot"></span>Software development</a>
+        <a class="cat-de" href="../index.html#de"><span class="dot"></span>Data engineering</a>
+        <a class="cat-ds" href="../index.html#ds"><span class="dot"></span>Data science</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="page">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">All trade-offs</a> / <a href="../index.html#pm">Project management</a></nav>
+    <header class="hero">
+      <span class="tag">Project management</span>
+      <h1>Overtime vs. sustainable pace</h1>
+      <p class="lede">Extra hours do produce extra output, at first. But output per hour falls as the week gets longer, and fatigue compounds week after week. Overtime is a loan, and it is repaid with interest.</p>
+      <div class="vs"><span>Hours worked</span><i>vs.</i><span>Sustainable output</span></div>
+    </header>
+
+    <figure class="anim" id="anim"><noscript><p style="padding:20px">Turn on JavaScript to see the animation.</p></noscript></figure>
+
+    <article class="prose">
+      <section>
+        <h2>The trade-off</h2>
+        <p>When a deadline is at risk, the easiest lever is more hours. It does work: a team that goes from 40 to 50 hours gets more done that week. John Pencavel analysed output records of British munitions factories from the First World War, a rare dataset with measured hours and output. He found that output rose in proportion to hours up to about 49 a week, then at a decreasing rate, and that it peaked at around 63 hours. <strong>Output at 70 hours was little more than at 56.</strong> Workers with no day off produced less than those who did.</p>
+        <p>Those are weekly figures. Sustained overtime adds a second cost: tired people make more mistakes, skip steps, get ill and leave. Rework and attrition arrive weeks later, which is why long stretches of overtime often finish later than a steady pace would have. A short, well-chosen sprint followed by recovery is a different thing from a permanent crunch.</p>
+      </section>
+      <section>
+        <h2>How to use it</h2>
+        <ol>
+          <li><strong>Use overtime as a short, declared sprint.</strong> Set an end date and a recovery plan before it starts.</li>
+          <li><strong>Count the hours that matter.</strong> Measure delivered, tested work, not hours at the desk.</li>
+          <li><strong>Watch the leading signs.</strong> Rising defects, more rework, missed handoffs and short tempers show up before the schedule slips.</li>
+          <li><strong>Prefer cutting scope or moving the date</strong> over a long crunch. See the <a href="project-triangle.html">project triangle</a>.</li>
+        </ol>
+      </section>
+      <section>
+        <h2>Example</h2>
+        <div class="callout">
+          <p>A team of eight worked 60-hour weeks for two months to hit a launch. The first three weeks went faster than planned. By week six the defect rate had doubled, two people were off sick and one resigned. The bug-fixing that followed took longer than the time the overtime had saved.</p>
+        </div>
+      </section>
+      <section>
+        <h2>Watch out for</h2>
+        <ul>
+          <li><strong>The data is historical and the curve here is illustrative.</strong> The wartime factory work was physical and repetitive. Knowledge work may peak earlier or later, and the fatigue term in the animation is an assumption, not a measurement.</li>
+          <li><strong>Hours worked are often misreported.</strong> People overstate long hours, which blurs any relationship with output.</li>
+          <li><strong>Averages hide individuals.</strong> Some people tolerate long weeks better, for a while, and it is hard to see who from outside.</li>
+          <li>Related: keeping people fully loaded slows work down in <a href="utilization-flow.html">utilization vs. flow</a>, too much in progress is <a href="wip-focus.html">parallel work vs. focus</a>, and borrowing against quality is <a href="technical-debt.html">technical debt</a>.</li>
+        </ul>
+      </section>
+    </article>
+
+    <nav class="related" id="related" aria-label="Related trade-offs"></nav>
+    <nav class="pager" id="pager" aria-label="More trade-offs"></nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap"><p>Trade-off Atlas: mental models for better decisions. Models are simplified on purpose. Use them to frame the conversation, not to forecast.</p></div>
+  </footer>
+
+  <script src="../assets/js/catalog.js"></script>
+  <script src="../assets/js/site.js"></script>
+  <script src="../assets/js/engine.js"></script>
+  <script src="../assets/js/anim/sustainable-pace.js"></script>
+</body>
+</html>
