@@ -34,6 +34,7 @@ Then open http://localhost:8765.
 index.html                 Home: search, card grid grouped by category (header nav filters via URL hash)
 tradeoffs/<slug>.html      One page per trade-off (generated, see below)
 assets/css/site.css        Design tokens (light/dark) and all styles
+assets/img/                Favicon (SVG, 32px PNG fallback) and iOS home-screen icon
 assets/js/catalog.js       List of trade-offs: titles, categories, summaries, related links
 assets/js/site.js          Theme toggle, home hash filter/search, related + prev/next links
 assets/js/engine.js        Shared animation engine: scenario playback, sliders, "hold constant"
