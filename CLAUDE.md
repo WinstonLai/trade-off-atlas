@@ -34,4 +34,6 @@ A `Stop` hook (`.claude/settings.json`, script in `.claude/hooks/check-docs.sh`)
 
 **Styling.** All in `assets/css/site.css`: light/dark design tokens, with the theme toggled through `data-theme` on `<html>` (persisted in `localStorage`, applied by an inline script in `<head>` to avoid a flash). The body class `cat-<id>` selects the category accent color. Animations use CSS variables (`--s1`, `--s2`, `--ink`, `--muted`, `--line`, `--surface`) rather than hard-coded colors so both themes work.
 
+**Icons.** `assets/img/` holds `favicon.svg`, `favicon-32.png` and `apple-touch-icon.png`, all drawing the header's brand mark (the inline SVG in `index.html` and `TEMPLATE`). They are linked in the `<head>` of both. The colors are copied from `--pm` and `--sw` rather than read from `site.css`, and the PNGs are static renders, so changing the mark or those tokens means redrawing all three.
+
 **Paths.** Pages in `tradeoffs/` set `data-root=".."` on `<body>`, and `site.js` builds links from it. The home page uses `.`. Keep asset and link paths relative so the site works under the `/trade-off-atlas/` GitHub Pages subpath.
